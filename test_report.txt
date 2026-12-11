@@ -1,0 +1,7 @@
+Extra spaces fixed in 3 cells
+Names formatted in column 'Name'
+Phone numbers cleaned in column 'Phone'
+Dates converted in column 'Join Date' (0 could not be read and were left empty)
+Duplicate rows removed: 1
+Column 'Phone' has 1 empty cells (please review)
+Rows before: 4, rows after: 3
