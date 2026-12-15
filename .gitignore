@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# macOS files
+.DS_Store
+
+# Local backups
+cleaner_backup.py
+cleaner_working_backup.py
+
+# Generated output files
+*_cleaned.csv
+*_cleaned.xlsx
+*_report.txt

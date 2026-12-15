@@ -20,11 +20,9 @@ def clean_text(value):
 def clean_phone(value):
     if pd.isna(value):
         return value
-    digits = re.sub(r"\D", "", str(value))
-    if len(digits) > 10:
-        digits = digits[-10:]
-    return digits
 
+    digits = re.sub(r"\D", "", str(value))
+    return digits
 
 def looks_like_date_column(name):
     return "date" in name.lower() or "dob" in name.lower()
@@ -81,16 +79,20 @@ def clean_dataframe(df):
     removed = original_rows - len(df)
     report.append(f"Duplicate rows removed: {removed}")
 
-    # 6. Count empty cells
-    empty = df.isna().sum()
+    # 6. Count empty cells, including blank strings
+    empty = (
+        df.isna() |
+        df.apply(lambda col: col.astype("string").str.strip().eq(""))
+    ).sum()
+
     for col, count in empty.items():
         if count > 0:
-            report.append(f"Column '{col}' has {int(count)} empty cells (please review)")
+            report.append(
+                f"Column '{col}' has {int(count)} empty cells (please review)"
+            )
 
     report.append(f"Rows before: {original_rows}, rows after: {len(df)}")
     return df, report
-
-
 def main():
     if len(sys.argv) < 2:
         print("Usage: python cleaner.py <file.csv or file.xlsx>")
