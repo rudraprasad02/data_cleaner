@@ -9,7 +9,7 @@ def load_file(path):
     if p.suffix.lower() == ".csv":
         return pd.read_csv(p, dtype=str)
     return pd.read_excel(p, dtype=str)
-
+ 
 
 def clean_text(value):
     if pd.isna(value):
