@@ -13,3 +13,4 @@ cleaner_working_backup.py
 *_cleaned.csv
 *_cleaned.xlsx
 *_report.txt
+.agents/
