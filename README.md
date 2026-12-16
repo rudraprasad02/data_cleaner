@@ -1,55 +1,61 @@
+# File Tools Studio
 
-# Python Data Cleaner
+A modern, web-based file management application built with Python and Streamlit.
 
-A Python tool to clean CSV and Excel files using Pandas.
+File Tools Studio provides a collection of simple and efficient tools to clean datasets, resize images, optimize PDF and Excel files, and calculate file sizes through a user-friendly interface.
 
 ## Features
 
-- CSV and Excel file support
-- Remove extra spaces
-- Format names using Title Case
-- Clean phone numbers
-- Standardize date formats
-- Remove duplicate rows
-- Generate cleaning reports
-- Preview cleaned data before saving
-- User approval before saving
+- **Dashboard:** Overview of available file tools.
+- **Data Cleaning:** Upload CSV and Excel files, clean data, remove duplicates, and download cleaned datasets.
+- **Photo Resizer:** Resize images with convenient output options.
+- **PDF Optimizer:** Optimize and manage PDF files.
+- **Excel Optimizer:** Optimize Excel workbooks.
+- **File Size Calculator:** Calculate and understand file sizes.
+- **Responsive UI:** Modern interface designed for desktop, tablet, and mobile screens.
 
-## Technologies
+## Technology Stack
 
 - Python
+- Streamlit
 - Pandas
-- Regular Expressions
-- pathlib
+- Pillow
+- OpenPyXL
+- pypdf
 
 ## Installation
 
-```bash
-pip install pandas openpyxl
-```
-
-## Usage
-
-For CSV files:
+Clone the repository:
 
 ```bash
-python cleaner.py test.csv
-```
-
-For Excel files:
+git clone https://github.com/rudraprasad02/data_cleaner.git
+cd data_cleaner
+Create a virtual environment:
 
 ```bash
-python cleaner.py test.xlsx
-```
+python -m venv .venv
+source .venv/bin/activate
 
-## Output
+pip install -r requirements.txt
 
-- Cleaned CSV or Excel file
-- Text cleaning report
+streamlit run app.py	
 
-## Author
+data_cleaner/
+├── app.py
+├── cleaner.py
+├── file_tools.py
+├── test_cleaner.py
+├── test_file_tools.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 
+Author
 Rudra Prasad Sahoo
 
 GitHub: https://github.com/rudraprasad02
+
+## License
+
+This project is available for educational and portfolio purposes.
 

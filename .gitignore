@@ -2,15 +2,27 @@
 __pycache__/
 *.py[cod]
 
-# macOS files
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# macOS
 .DS_Store
 
 # Local backups
-cleaner_backup.py
-cleaner_working_backup.py
+*_backup.py
+app_before_*.py
 
 # Generated output files
 *_cleaned.csv
 *_cleaned.xlsx
 *_report.txt
+
+# Local tooling
 .agents/
