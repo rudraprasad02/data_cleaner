@@ -14,13 +14,15 @@ from file_tools import (
     target_size_savings,
 )
 
+from security import validate_csv, validate_excel, validate_image, validate_pdf
+
 # --------------------------------------------------
 # PAGE CONFIGURATION
 # --------------------------------------------------
 
 st.set_page_config(
     page_title="File Tools Studio",
-    page_icon="🛠️",
+    page_icon="assets/logo.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -32,7 +34,12 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    color-scheme: dark;
+}
 
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
@@ -40,9 +47,16 @@ html, body, [class*="css"] {
 
 .stApp {
     background:
-        radial-gradient(circle at 10% 10%, #EDE9FE 0%, transparent 35%),
-        radial-gradient(circle at 90% 5%, #DBEAFE 0%, transparent 35%),
-        #F7F8FC;
+        radial-gradient(ellipse at 12% 8%, rgba(124,58,237,0.22), transparent 36%),
+        radial-gradient(ellipse at 88% 18%, rgba(6,182,212,0.14), transparent 34%),
+        linear-gradient(135deg, #080B18 0%, #101329 52%, #0B1020 100%);
+    color: #F1F5F9;
+    animation: ambientGlow 16s ease-in-out infinite alternate;
+}
+
+@keyframes ambientGlow {
+    from { background-position: 0% 0%; }
+    to { background-position: 100% 100%; }
 }
 
 .block-container {
@@ -52,162 +66,182 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(
-        160deg,
-        #4F46E5 0%,
-        #6D28D9 50%,
-        #2563EB 100%
-    );
-    border-right: 1px solid rgba(255,255,255,0.15);
+    background: linear-gradient(160deg, #17132F 0%, #241447 52%, #102A42 100%);
+    border-right: 1px solid rgba(148,163,184,0.18);
 }
 
 [data-testid="stSidebar"] * {
-    color: #FFFFFF;
+    color: #F8FAFC;
 }
 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
-    color: #E0E7FF;
+    color: #B9C5E5;
 }
 
 [data-testid="stSidebar"] hr {
-    border-color: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.15);
 }
 
 [data-testid="stSidebar"] .stRadio label {
     padding: 9px 12px;
     border-radius: 10px;
-    transition: background 0.2s ease;
+    transition: background 0.25s ease, transform 0.25s ease;
 }
 
 [data-testid="stSidebar"] .stRadio label:hover {
-    background: rgba(255,255,255,0.16);
+    background: rgba(139,92,246,0.24);
+    transform: translateX(3px);
+}
+
+[data-testid="stMain"] {
+    color: #E2E8F0;
+}
+
+h1, h2, h3, h4, p, label {
+    color: #EAF0FF;
 }
 
 .main-title {
-    color: #172554;
+    color: #F8FAFC;
     font-size: 32px;
     font-weight: 800;
     letter-spacing: -1px;
 }
 
 .subtitle {
-    color: #64748B;
+    color: #AAB7D4;
     font-size: 15px;
     line-height: 1.7;
     margin-bottom: 24px;
 }
 
 .section-title {
-    color: #172554;
+    color: #E9D5FF;
     font-size: 21px;
     font-weight: 700;
     margin-top: 15px;
 }
 
-[data-testid="stMain"] {
-    color: #1E293B;
-}
-
-h1, h2, h3 {
-    color: #172554;
-    font-weight: 700;
-}
-
 div[data-testid="stMetric"] {
-    background: rgba(255,255,255,0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255,255,255,0.9);
-    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(35,38,70,0.88), rgba(19,25,48,0.88));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(139,92,246,0.24);
+    border-radius: 18px;
     padding: 18px;
-    box-shadow: 0 8px 24px rgba(31,41,55,0.06);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px rgba(6,182,212,0.12);
+}
+
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #F8FAFC;
 }
 
 [data-testid="stFileUploaderDropzone"] {
-    background: rgba(255,255,255,0.8);
-    border: 2px dashed #A78BFA;
+    background: rgba(30,35,65,0.82);
+    border: 2px dashed #8B5CF6;
     border-radius: 16px;
 }
 
 [data-testid="stFileUploaderDropzone"] * {
-    color: #312E81 !important;
+    color: #EDE9FE !important;
 }
 
 [data-testid="stDownloadButton"] button,
 .stButton > button {
-    background: linear-gradient(110deg, #6366F1, #7C3AED);
+    background: linear-gradient(110deg, #7C3AED, #4F46E5 55%, #0891B2);
     color: #FFFFFF !important;
-    border: 1px solid transparent;
-    border-radius: 11px;
+    border: 1px solid rgba(196,181,253,0.28);
+    border-radius: 12px;
     font-weight: 600;
     padding: 10px 18px;
-    transition: all 0.2s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
 }
 
 .stButton > button:hover,
 [data-testid="stDownloadButton"] button:hover {
-    background: linear-gradient(110deg, #4F46E5, #6D28D9);
     color: #FFFFFF !important;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(99,102,241,0.22);
+    transform: translateY(-3px);
+    filter: brightness(1.12);
+    box-shadow: 0 12px 28px rgba(124,58,237,0.3);
 }
 
 .stTabs [data-baseweb="tab"] {
+    color: #CBD5E1;
     font-weight: 600;
 }
 
 .stTabs [aria-selected="true"] {
-    color: #5B21B6;
+    color: #C4B5FD;
 }
 
 div[data-testid="stDataFrame"] {
-    border: 1px solid #E2E8F0;
+    border: 1px solid rgba(148,163,184,0.22);
     border-radius: 12px;
     overflow: hidden;
 }
 
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stTextArea"] textarea {
+    background: rgba(20,25,48,0.9);
+    color: #F8FAFC;
+    border-color: rgba(148,163,184,0.3);
+}
+
+[data-baseweb="select"] > div {
+    background: rgba(20,25,48,0.9);
+    color: #F8FAFC;
+    border-color: rgba(148,163,184,0.3);
+}
+
 hr {
-    border-color: rgba(148,163,184,0.25);
+    border-color: rgba(148,163,184,0.2);
 }
 
 .tool-card {
-    background: rgba(255,255,255,0.68);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.9);
-    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(38,35,75,0.82), rgba(17,28,53,0.9));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 20px;
     padding: 22px;
     min-height: 155px;
-    box-shadow: 0 8px 28px rgba(31,41,55,0.06);
-    transition: all 0.25s ease;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    transform-style: preserve-3d;
 }
 
 .tool-card:hover {
-    border-color: #C4B5FD;
-    box-shadow: 0 14px 32px rgba(79,70,229,0.12);
-    transform: translateY(-3px);
+    border-color: rgba(34,211,238,0.65);
+    box-shadow: 0 20px 40px rgba(6,182,212,0.13);
+    transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-6px);
 }
 
 .tool-card h3 {
-    color: #312E81;
+    color: #E9D5FF;
     font-size: 17px;
     margin-bottom: 8px;
 }
 
 .tool-card p {
-    color: #64748B;
+    color: #B6C3DE;
     font-size: 13px;
     line-height: 1.7;
 }
 
 .small-muted {
-    color: #64748B;
+    color: #AAB7D4;
     font-size: 13px;
 }
 
 /* Dashboard workspace cards */
-
 .st-key-workspace_data_cleaning button,
 .st-key-workspace_photo_resizer button,
 .st-key-workspace_pdf_optimizer button,
@@ -220,11 +254,13 @@ hr {
     white-space: pre-wrap;
     text-align: left;
     line-height: 1.7;
-    background: rgba(255,255,255,0.72);
-    color: #312E81 !important;
-    border: 1px solid rgba(196,181,253,0.55);
+    background: linear-gradient(145deg, rgba(38,35,75,0.9), rgba(17,28,53,0.94));
+    color: #F1F5F9 !important;
+    border: 1px solid rgba(139,92,246,0.3);
     border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(31,41,55,0.06);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transform-style: preserve-3d;
 }
 
 .st-key-workspace_data_cleaning button:hover,
@@ -233,33 +269,39 @@ hr {
 .st-key-workspace_excel_optimizer button:hover,
 .st-key-workspace_file_size button:hover,
 .st-key-workspace_about button:hover {
-    background: rgba(255,255,255,0.95);
-    color: #4F46E5 !important;
-    border-color: #8B5CF6;
-    box-shadow: 0 12px 28px rgba(79,70,229,0.12);
+    background: linear-gradient(145deg, rgba(55,42,100,0.98), rgba(15,48,70,0.98));
+    color: #FFFFFF !important;
+    border-color: #22D3EE;
+    box-shadow: 0 18px 36px rgba(6,182,212,0.14);
+    transform: perspective(900px) rotateX(2deg) translateY(-5px);
 }
 
 @media (max-width: 768px) {
     .block-container {
         padding: 1rem 1rem 2rem;
     }
-
     .main-title {
         font-size: 25px;
     }
-
     .subtitle {
         font-size: 14px;
     }
-
     .tool-card {
         min-height: auto;
     }
-
     div[data-testid="stMetric"] {
         padding: 12px;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -290,6 +332,59 @@ def tool_card(icon, title, description):
     )
 
 
+def target_size_control(original_size, key):
+    """Show a reusable target output size slider in MB."""
+    original_mb = original_size / (1024 ** 2)
+
+    minimum_mb = 0.01
+    maximum_mb = max(minimum_mb, round(original_mb, 2))
+
+    default_mb = max(
+        minimum_mb,
+        min(maximum_mb, round(original_mb * 0.5, 2)),
+    )
+
+    st.markdown("### Smart Target File Size")
+    st.caption(
+        "Choose your desired output size. Actual results depend on "
+        "the file format and safe compression limits."
+    )
+
+    target_mb = st.slider(
+        "Target output size (MB)",
+        min_value=minimum_mb,
+        max_value=maximum_mb,
+        value=default_mb,
+        step=0.01,
+        key=key,
+    )
+
+    st.caption(
+        f"Original: {format_file_size(original_size)} | "
+        f"Target: {target_mb:.2f} MB"
+    )
+
+    return int(target_mb * 1024 * 1024)
+
+
+def show_target_size_status(target_size_bytes, actual_size_bytes):
+    """Display whether the processed file reached its target size."""
+    st.markdown("### Target Size Result")
+
+    if actual_size_bytes <= target_size_bytes:
+        st.success("Target achieved! Output is within your selected size.")
+    else:
+        st.warning(
+            "Target not achieved. Safe processing could not reduce "
+            "the file to the selected size."
+        )
+
+    st.caption(
+        f"Target: {format_file_size(target_size_bytes)} | "
+        f"Actual: {format_file_size(actual_size_bytes)}"
+    )
+
+
 # --------------------------------------------------
 # SIDEBAR NAVIGATION
 # --------------------------------------------------
@@ -300,19 +395,9 @@ def navigate_to(page_name):
 
 with st.sidebar:
 
-    st.markdown(
-        """
-        <div style="padding: 12px 0 18px 0;">
-            <div style="font-size:25px;font-weight:800;color:white;">
-                🛠️ File Tools
-            </div>
-            <div style="font-size:12px;color:#94A3B8;">
-                PROFESSIONAL WORKSPACE
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.image("assets/logo.png", width=180)
+
+    st.caption("PROFESSIONAL WORKSPACE")
 
     st.divider()
 
@@ -568,9 +653,21 @@ elif page == "Data Cleaning":
                 st.session_state.pop("report", None)
 
             if uploaded_file.name.lower().endswith(".csv"):
-                df = pd.read_csv(uploaded_file, dtype=str)
+                df = validate_csv(uploaded_file)
+            elif uploaded_file.name.lower().endswith(".xlsx"):
+                df = validate_excel(uploaded_file)
             else:
-                df = pd.read_excel(uploaded_file, dtype=str)
+                raise ValueError("Only CSV and XLSX files are supported.")
+
+            target_size_bytes = target_size_control(
+                uploaded_file.size,
+                key="data_cleaning_target_size",
+            )
+
+            st.info(
+                "Target size is a goal. Meaningful records will never "
+                "be removed just to reach it."
+            )
 
             st.markdown("### Dataset Statistics")
 
@@ -610,6 +707,7 @@ elif page == "Data Cleaning":
 
                     st.session_state["cleaned_df"] = cleaned_df
                     st.session_state["report"] = report
+                    st.session_state["data_cleaning_target_size_bytes"] = target_size_bytes
 
                 st.success("Your dataset has been cleaned successfully!")
 
@@ -659,6 +757,11 @@ elif page == "Data Cleaning":
                 ).encode("utf-8")
 
                 with c1:
+                    st.markdown("#### CSV Target Result")
+                    show_target_size_status(
+                        st.session_state["data_cleaning_target_size_bytes"],
+                        len(csv_data),
+                    )
                     st.download_button(
                         "Download CSV",
                         data=csv_data,
@@ -676,6 +779,11 @@ elif page == "Data Cleaning":
                 )
 
                 with c2:
+                    st.markdown("#### Excel Target Result")
+                    show_target_size_status(
+                        st.session_state["data_cleaning_target_size_bytes"],
+                        len(excel_buffer.getvalue()),
+                    )
                     st.download_button(
                         "Download Excel",
                         data=excel_buffer.getvalue(),
@@ -685,7 +793,7 @@ elif page == "Data Cleaning":
                     )
 
         except Exception as exc:
-            st.error(f"Unable to process this file: {exc}")
+            st.error("Unable to process this file. Please check the file and try again.")
 
 
 # --------------------------------------------------
@@ -707,6 +815,12 @@ elif page == "Photo Resizer":
 
     if uploaded_file is not None:
 
+        try:
+            validate_image(uploaded_file)
+        except ValueError as exc:
+            st.error(str(exc))
+            st.stop()
+
         st.markdown("### Original Image")
 
         st.image(
@@ -716,6 +830,11 @@ elif page == "Photo Resizer":
 
         st.caption(
             f"Original file size: {format_file_size(uploaded_file.size)}"
+        )
+
+        target_size_bytes = target_size_control(
+            uploaded_file.size,
+            key="photo_target_size",
         )
 
         st.divider()
@@ -767,6 +886,7 @@ elif page == "Photo Resizer":
                         max_height=int(max_height),
                         quality=quality,
                         output_format=output_format,
+                        target_size_bytes=target_size_bytes,
                     )
 
                     result_data = output.getvalue()
@@ -775,11 +895,12 @@ elif page == "Photo Resizer":
                     st.session_state["photo_dimensions"] = new_dimensions
                     st.session_state["photo_name"] = uploaded_file.name
                     st.session_state["photo_original_size"] = uploaded_file.size
+                    st.session_state["photo_target_size_bytes"] = target_size_bytes
 
                 st.success("Photo processed successfully!")
 
             except Exception as exc:
-                st.error(f"Unable to process photo: {exc}")
+                st.error("Unable to process this photo. Please try another image.")
 
         if "photo_result" in st.session_state:
 
@@ -805,6 +926,11 @@ elif page == "Photo Resizer":
             c3.metric(
                 "Size Reduction",
                 f"{calculate_savings(original_size, compressed_size):.1f}%",
+            )
+
+            show_target_size_status(
+                st.session_state["photo_target_size_bytes"],
+                compressed_size,
             )
 
             st.caption(
@@ -845,8 +971,24 @@ elif page == "PDF Optimizer":
 
     if uploaded_file is not None:
 
+        try:
+            validate_pdf(uploaded_file)
+        except ValueError as exc:
+            st.error(str(exc))
+            st.stop()
+
         st.caption(
             f"Original size: {format_file_size(uploaded_file.size)}"
+        )
+
+        target_size_bytes = target_size_control(
+            uploaded_file.size,
+            key="pdf_target_size",
+        )
+
+        st.info(
+            "PDF target size is a goal only. Current PDF rewriting "
+            "cannot guarantee this size or recompress embedded images."
         )
 
         if st.button(
@@ -863,11 +1005,12 @@ elif page == "PDF Optimizer":
 
                     st.session_state["pdf_result"] = result_data
                     st.session_state["pdf_original_size"] = uploaded_file.size
+                    st.session_state["pdf_target_size_bytes"] = target_size_bytes
 
                 st.success("PDF processing completed!")
 
             except Exception as exc:
-                st.error(f"Unable to process this PDF: {exc}")
+                st.error("Unable to process this PDF. Please check the file and try again.")
 
         if "pdf_result" in st.session_state:
 
@@ -893,6 +1036,11 @@ elif page == "PDF Optimizer":
             c3.metric(
                 "Size Reduction",
                 f"{calculate_savings(original_size, processed_size):.1f}%",
+            )
+
+            show_target_size_status(
+                st.session_state["pdf_target_size_bytes"],
+                processed_size,
             )
 
             st.download_button(
@@ -928,8 +1076,24 @@ elif page == "Excel Optimizer":
 
     if uploaded_file is not None:
 
+        try:
+            validate_excel(uploaded_file)
+        except ValueError as exc:
+            st.error(str(exc))
+            st.stop()
+
         st.caption(
             f"Original size: {format_file_size(uploaded_file.size)}"
+        )
+
+        target_size_bytes = target_size_control(
+            uploaded_file.size,
+            key="excel_target_size",
+        )
+
+        st.info(
+            "Target size is a goal only. Excel optimization cannot "
+            "safely guarantee an arbitrary file size."
         )
 
         remove_empty_rows = st.checkbox(
@@ -955,11 +1119,12 @@ elif page == "Excel Optimizer":
 
                     st.session_state["excel_result"] = result_data
                     st.session_state["excel_original_size"] = uploaded_file.size
+                    st.session_state["excel_target_size_bytes"] = target_size_bytes
 
                 st.success("Excel processing completed!")
 
             except Exception as exc:
-                st.error(f"Unable to process workbook: {exc}")
+                st.error("Unable to process this workbook. Please check the file and try again.")
 
         if "excel_result" in st.session_state:
 
@@ -985,6 +1150,11 @@ elif page == "Excel Optimizer":
             c3.metric(
                 "Size Reduction",
                 f"{calculate_savings(original_size, processed_size):.1f}%",
+            )
+
+            show_target_size_status(
+                st.session_state["excel_target_size_bytes"],
+                processed_size,
             )
 
             st.download_button(

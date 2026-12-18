@@ -63,6 +63,44 @@ class TestFileTools(unittest.TestCase):
         self.assertLessEqual(new_size[1], 800)
         self.assertEqual(resized_image.format, "JPEG")
 
+    def test_resize_photo_target_size(self):
+        image = Image.new("RGB", (1200, 800), "blue")
+        uploaded_file = io.BytesIO()
+        image.save(uploaded_file, format="PNG")
+        uploaded_file.seek(0)
+
+        target_bytes = 100 * 1024
+
+        output, dimensions = resize_photo(
+            uploaded_file,
+            max_width=1200,
+            max_height=800,
+            quality=80,
+            output_format="JPEG",
+            target_size_bytes=target_bytes,
+        )
+
+        self.assertLessEqual(output.getbuffer().nbytes, target_bytes)
+        self.assertGreater(dimensions[0], 0)
+        self.assertGreater(dimensions[1], 0)
+
+    def test_resize_photo_unreachable_target(self):
+        image = Image.new("RGB", (300, 200), "red")
+        uploaded_file = io.BytesIO()
+        image.save(uploaded_file, format="PNG")
+        uploaded_file.seek(0)
+
+        output, dimensions = resize_photo(
+            uploaded_file,
+            quality=10,
+            output_format="JPEG",
+            target_size_bytes=1,
+        )
+
+        self.assertGreater(output.getbuffer().nbytes, 0)
+        self.assertGreater(dimensions[0], 0)
+
+
     def test_optimize_pdf(self):
         original = io.BytesIO()
 

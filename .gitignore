@@ -26,3 +26,6 @@ app_before_*.py
 
 # Local tooling
 .agents/
+
+# Security backups
+*_before_security.py

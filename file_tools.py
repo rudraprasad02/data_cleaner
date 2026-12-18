@@ -36,49 +36,79 @@ def resize_photo(
     max_width=1920,
     max_height=1080,
     quality=80,
-    output_format="JPEG"
+    output_format="JPEG",
+    target_size_bytes=None,
 ):
-    """Resize and compress an uploaded image."""
-
+    """Resize and compress an image, optionally aiming for a target size."""
     image = Image.open(uploaded_file)
     image.thumbnail((max_width, max_height))
 
-    output = io.BytesIO()
+    output_format = output_format.upper()
 
-    if output_format.upper() == "JPEG":
-        if image.mode in ("RGBA", "LA", "P"):
-            image = image.convert("RGB")
-        elif image.mode != "RGB":
-            image = image.convert("RGB")
-
-        image.save(
-            output,
-            format="JPEG",
-            quality=quality,
-            optimize=True
-        )
-
-    elif output_format.upper() == "WEBP":
-        image.save(
-            output,
-            format="WEBP",
-            quality=quality,
-            method=6
-        )
-
-    elif output_format.upper() == "PNG":
-        image.save(
-            output,
-            format="PNG",
-            optimize=True
-        )
-
-    else:
+    if output_format not in ("JPEG", "WEBP", "PNG"):
         raise ValueError("Unsupported image output format.")
 
-    output.seek(0)
-    return output, image.size
+    def encode_image(source_image, selected_quality):
+        candidate = source_image.copy()
 
+        if output_format == "JPEG":
+            if candidate.mode != "RGB":
+                candidate = candidate.convert("RGB")
+            save_options = {
+                "format": "JPEG",
+                "quality": selected_quality,
+                "optimize": True,
+            }
+        elif output_format == "WEBP":
+            save_options = {
+                "format": "WEBP",
+                "quality": selected_quality,
+                "method": 6,
+            }
+        else:
+            save_options = {
+                "format": "PNG",
+                "optimize": True,
+            }
+
+        buffer = io.BytesIO()
+        candidate.save(buffer, **save_options)
+        return buffer, candidate.size
+
+    # PNG uses lossless optimization. An arbitrary target cannot be guaranteed.
+    if target_size_bytes is None or output_format == "PNG":
+        output, dimensions = encode_image(image, quality)
+        output.seek(0)
+        return output, dimensions
+
+    if target_size_bytes <= 0:
+        raise ValueError("Target size must be greater than zero.")
+
+    best_output = None
+    best_dimensions = image.size
+
+    # Try the largest dimensions and highest quality that fit the target.
+    scales = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
+    qualities = [quality] + [q for q in range(quality - 10, 19, -10) if q < quality]
+
+    for scale in scales:
+        width = max(1, int(image.width * scale))
+        height = max(1, int(image.height * scale))
+        candidate = image.resize((width, height), Image.Resampling.LANCZOS)
+
+        for selected_quality in qualities:
+            output, dimensions = encode_image(candidate, selected_quality)
+
+            if best_output is None or output.getbuffer().nbytes < best_output.getbuffer().nbytes:
+                best_output = output
+                best_dimensions = dimensions
+
+            if output.getbuffer().nbytes <= target_size_bytes:
+                output.seek(0)
+                return output, dimensions
+
+    best_output.seek(0)
+    return best_output, best_dimensions
 
 def optimize_pdf(uploaded_file):
     """Rewrite a PDF with basic structural optimization."""
