@@ -337,7 +337,7 @@ def target_size_control(original_size, key):
     original_mb = original_size / (1024 ** 2)
 
     minimum_mb = 0.01
-    maximum_mb = max(minimum_mb, round(original_mb, 2))
+    maximum_mb = max(minimum_mb + 0.01, round(original_mb, 2))
 
     default_mb = max(
         minimum_mb,
